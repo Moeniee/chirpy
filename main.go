@@ -6,6 +6,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"regexp"
 	"sync/atomic"
 )
 
@@ -75,7 +76,7 @@ func main() {
 			Body string `json:"body"`
 		}
 		type responseBody struct {
-			Valid bool `json:"valid"`
+			Cleaned_body string `json:"cleaned_body"`
 		}
 
 		dat, err := io.ReadAll(r.Body)
@@ -93,8 +94,10 @@ func main() {
 			respondWithError(w, 400, "Chirp is too long")
 			return
 		}
+		words := regexp.MustCompile(`(?i)(kerfuffle|sharbert|fornax)`)
+		text_cleaned := words.ReplaceAllString(params.Body, "****")
 		respondWithJSON(w, 200, responseBody{
-			Valid: true,
+			Cleaned_body: text_cleaned,
 		})
 	})
 
